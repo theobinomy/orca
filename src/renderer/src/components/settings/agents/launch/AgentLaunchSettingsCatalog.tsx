@@ -74,6 +74,8 @@ import {
 } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
+import { AgentModelDefaultsSettings } from './AgentModelDefaultsSettings'
+import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { chatProgramInstalled } from '../../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 
 export type AgentPermissionsRenderer = (props: AgentPermissionsSettingProps) => React.ReactNode
@@ -263,15 +265,10 @@ export function AgentLaunchSettingsCatalog({
       choicesSupported && settings.agentChoices && (isDetected || chatOnly.has(agent.id))
         ? (permissionControlRef) => (
             <AgentLaunchChoiceEditor
+              showModelChoices={false}
               permissionControlRef={permissionControlRef}
               showArguments={isDetected}
-              catalogTarget={
-                detectionTarget.kind === 'ssh'
-                  ? null
-                  : detectionTarget.kind === 'runtime'
-                    ? { kind: 'environment', environmentId: detectionTarget.environmentId }
-                    : { kind: 'local' }
-              }
+              catalogTarget={null}
               agent={agent.id}
               label={agent.label}
               choices={settings.agentChoices?.defaults[agent.id]}
@@ -378,6 +375,15 @@ export function AgentLaunchSettingsCatalog({
           )
         }
       />
+      {choicesSupported && settings.agentChoices ? (
+        <AgentModelDefaultsSettings
+          settings={settings}
+          agents={installedAgents}
+          hostName={hostName ?? translateLocalExecutionHostLabel()}
+          detectionTarget={detectionTarget}
+          mutate={mutate}
+        />
+      ) : null}
       <AgentDetectionCatalog
         detectedAgents={installedAgents}
         undetectedAgents={undetectedAgents}

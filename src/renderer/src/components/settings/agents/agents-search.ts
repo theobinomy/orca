@@ -113,6 +113,20 @@ const CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID = 'codex-terminal-server-i
 
 const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   {
+    targetSectionId: 'agents-models-effort',
+    title: translate('settings.agents.models.title', 'Models & effort'),
+    description: translate(
+      'settings.agents.models.searchDescription',
+      'Choose model and reasoning effort defaults for future launches.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.agents.models.searchModel', 'model'),
+      ...translateSearchKeyword('settings.agents.models.searchReasoning', 'reasoning'),
+      ...translateSearchKeyword('settings.agents.models.searchEffort', 'effort'),
+      ...translateSearchKeyword('settings.agents.models.searchDefaults', 'defaults')
+    ]
+  },
+  {
     title: translate('auto.components.settings.agents.search.bb9ad95777', 'Agents'),
     description: translate(
       'auto.components.settings.agents.search.01926b9d8c',

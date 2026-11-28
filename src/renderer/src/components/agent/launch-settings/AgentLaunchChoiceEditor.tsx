@@ -25,8 +25,10 @@ export function AgentLaunchChoiceEditor({
   permissionControlRef,
   save,
   catalogTarget,
-  showArguments = true
+  showArguments = true,
+  showModelChoices = true
 }: {
+  showModelChoices?: boolean
   showArguments?: boolean
   /** The host whose models this editor lists; null keeps the release's seed models. */
   catalogTarget: RuntimeClientTarget | null
@@ -41,7 +43,7 @@ export function AgentLaunchChoiceEditor({
   const t = useTranslate()
   const { catalog: liveCatalog, usesSeedModels } = useAgentSettingsModelCatalog(
     agent,
-    catalogTarget
+    showModelChoices ? catalogTarget : null
   )
   const menu = useRef({ open: false, committed: false })
   const editorRef = useRef<HTMLDivElement>(null)
@@ -105,17 +107,19 @@ export function AgentLaunchChoiceEditor({
       }}
     >
       <div className="space-y-2">
-        <AgentChoiceFields
-          agent={agent}
-          value={choices}
-          disabled={pending}
-          layout="rows"
-          liveCatalog={liveCatalog}
-          usesSeedModels={usesSeedModels}
-          onOpenChange={onOpenChange}
-          optionIds={['effort']}
-          onSelect={(patch) => commit(patch)}
-        />
+        {showModelChoices ? (
+          <AgentChoiceFields
+            agent={agent}
+            value={choices}
+            disabled={pending}
+            layout="rows"
+            liveCatalog={liveCatalog}
+            usesSeedModels={usesSeedModels}
+            onOpenChange={onOpenChange}
+            optionIds={['effort']}
+            onSelect={(patch) => commit(patch)}
+          />
+        ) : null}
         {permission ? (
           <div ref={permissionControlRef}>
             <AgentPermissionMenu
