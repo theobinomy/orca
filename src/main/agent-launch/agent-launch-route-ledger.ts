@@ -1,20 +1,27 @@
-// Which launch rule picked each fresh launch, kept beside the profile for `orca agent rules log`.
+// Which launch rule picked each launch, kept beside the profile for `orca agent rules log`.
 import { appendFile, readFile, rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   routeAgentLaunch,
-  type AgentLaunchRoute,
   type AgentLaunchRule,
   type AgentLaunchSurface
 } from '../../shared/agent-launch/rules/agent-launch-rules'
+import { analyzeAgentChoiceArgs } from '../../shared/agent-launch/choices/agent-choice-args'
+import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import { isRestoreSpawnIntent } from '../../shared/terminal/pty/admission/spawn-admission-contract'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 
 const MAX_LEDGER_BYTES = 1_000_000
 
-export type AgentLaunchRouteEntry = AgentLaunchRoute & {
+export type AgentLaunchRouteEntry = {
   at: string
   agent: string
   surface: AgentLaunchSurface
+  /** 'kept': an existing conversation kept its own model. 'unrouted': the command named none. */
+  source: 'rule' | 'override' | 'kept' | 'unrouted'
+  ruleId?: string
+  model?: string
+  effort?: string
   sessionId?: string
   workspace?: string
 }
@@ -42,25 +49,59 @@ export function recordAgentLaunchRoute(entry: Omit<AgentLaunchRouteEntry, 'at'>)
     .catch((error: unknown) => console.warn('[agent-launch] could not record the route', error))
 }
 
-/** Records a terminal launch the host compiled, from the model and effort it ended up with. */
-export function recordTerminalAgentLaunchRoute(
-  rules: readonly AgentLaunchRule[] | undefined,
-  agent: string,
-  sessionOptions: Readonly<Record<string, unknown>> | undefined,
-  workspace?: string
-): void {
-  // No model here means the launch's own arguments pin it, so no rule picked it.
-  const route = sessionOptions?.model
-    ? routeAgentLaunch(rules, agent, 'terminal', sessionOptions)
-    : undefined
-  if (route) {
-    recordAgentLaunchRoute({
-      ...route,
-      agent,
-      surface: 'terminal',
-      ...(workspace ? { workspace } : {})
-    })
+/** The model and effort a launch command names, as the agent's CLI reads them. */
+export function readLaunchCommandPicks(
+  agent: TuiAgent,
+  command: string
+): { model?: string; effort?: string } {
+  const picks: { model?: string; effort?: string } = {}
+  for (const { key, value } of analyzeAgentChoiceArgs(agent, command).occurrences) {
+    if ((key === 'model' || key === 'effort') && typeof value === 'string') {
+      picks[key] = value
+    }
   }
+  return picks
+}
+
+/** Logs a fresh agent terminal from the command it runs, whoever composed it. */
+export function recordAgentTerminalSpawn(
+  rules: readonly AgentLaunchRule[] | undefined,
+  spawn: {
+    launchAgent?: TuiAgent
+    command?: string
+    worktreeId?: string
+    spawnIntent?: unknown
+    resumeOrigin?: unknown
+    resumeProviderSession?: unknown
+  },
+  result: { isReattach?: boolean }
+): void {
+  const { launchAgent: agent, command } = spawn
+  if (
+    !agent ||
+    !command ||
+    result.isReattach ||
+    spawn.resumeOrigin !== undefined ||
+    spawn.resumeProviderSession !== undefined ||
+    isRestoreSpawnIntent(spawn.spawnIntent)
+  ) {
+    return
+  }
+  const picks = readLaunchCommandPicks(agent, command)
+  const route = routeAgentLaunch(rules, agent, 'terminal', picks)
+  if (!route) {
+    return
+  }
+  const ran = picks.model
+    ? { ...picks, source: route.source }
+    : { ...picks, source: 'unrouted' as const }
+  recordAgentLaunchRoute({
+    ...ran,
+    agent,
+    surface: 'terminal',
+    ruleId: route.ruleId,
+    ...(spawn.worktreeId ? { workspace: spawn.worktreeId } : {})
+  })
 }
 
 /** Newest last. */

@@ -2,7 +2,7 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 const RULE_NOTES = [
-  'Rules route the model and effort of fresh launches on this host. The first rule whose `match` fits wins; a launch that names its own model or effort keeps it. Running turns, resumed and forked conversations keep theirs.'
+  'Rules route the model and effort of fresh launches on this host. The first rule whose `match` fits wins. A model or effort named for one launch beats the rules; the rules beat saved bot and chat picks, which beat the defaults. Running turns, resumed and forked conversations keep theirs.'
 ]
 
 export const AGENT_LAUNCH_RULE_COMMAND_SPECS: CommandSpec[] = [
@@ -31,7 +31,7 @@ export const AGENT_LAUNCH_RULE_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca agent rules log [--limit <count>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'limit'],
     notes: [
-      '`override` means the launch named its own model or effort. Terminal launches the desktop window composes itself are routed but not listed.'
+      '`override`: the launch ran another model or effort than the rule. `kept`: an existing conversation was opened and keeps its model. `unrouted`: the terminal command named no model.'
     ],
     examples: ['orca agent rules log --limit 50 --json']
   },
@@ -47,7 +47,7 @@ export const AGENT_LAUNCH_RULE_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['bot', 'model'],
-    summary: "Set or clear a bot's own model and effort, which outrank the launch rules",
+    summary: "Set or clear a bot's saved model and effort, used where no launch rule matches",
     usage: 'orca bot model --bot <name> [--model <id>] [--effort <level>] [--clear] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'bot', 'model', 'effort', 'clear'],
     notes: [

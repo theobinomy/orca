@@ -1,3 +1,4 @@
+import { recordKeptStructuredLaunch } from './structured-agent-session-launch-routing'
 import type { StructuredSessionSurface } from '../../../../agent-session/lifecycle/structured-agent-session-close'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
 import type { z } from 'zod'
@@ -39,6 +40,15 @@ async function resolveClientSuppliedAttach(params: z.infer<typeof AttachParams>,
     throw agentSessionRefusalError('structured_agent_session_unsupported', {
       reason: 'hostUnsupported'
     })
+  }
+  // A client-supplied attach always names an existing provider conversation: logged, not rerouted.
+  if (!host.deps.store.getRecord(params.envelope.sessionId)) {
+    recordKeptStructuredLaunch(
+      ctx.runtime.requireStore().getSettings().agentLaunchRules,
+      params.agent,
+      params.envelope.sessionId,
+      params.location.workspaceId
+    )
   }
   // Reservation applies options only to a record it creates, so an existing chat is never reseeded.
   const permissionMode = ctx.runtime.structuredAgentSessionLaunchSeedOptions(params.agent)?.[

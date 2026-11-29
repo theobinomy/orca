@@ -1,5 +1,4 @@
 // The model and options a bot's new conversation starts on.
-import { supportedStructuredSeedOptions } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { Bot } from '../../shared/bot-types'
 import { botLaunchSeedOptions } from '../../shared/bots/bot-launch'
 import { explicitStructuredLaunchSeedOptions } from '../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
@@ -28,11 +27,8 @@ export function botStartOptions(
   }
 }
 
-/** Only the bot's own picks outrank launch rules; the host defaults above do not. */
-export function botLaunchRouting(bot: Pick<Bot, 'agent' | 'launch'>, home: boolean | undefined) {
-  const own = botLaunchSeedOptions(bot.launch)
-  return {
-    surface: home ? ('bot-home' as const) : ('chat' as const),
-    ...(own ? { override: supportedStructuredSeedOptions(bot.agent, own) } : {})
-  }
+/** A bot's saved pick is not named for this launch: launch rules outrank it, and it outranks the
+ *  host defaults only where no rule matches. */
+export function botLaunchRouting(home: boolean | undefined) {
+  return { surface: home ? ('bot-home' as const) : ('chat' as const) }
 }

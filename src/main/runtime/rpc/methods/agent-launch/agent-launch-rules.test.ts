@@ -1,3 +1,4 @@
+import { botLaunchRouting } from '../../../../bots/bot-start-options'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -83,6 +84,19 @@ it('routes fresh chats by the rules, keeps overrides, and leaves existing conver
       resumeFrom: { providerSessionId: 'thread' }
     })
   ).toEqual(kept)
+  // A bot's saved pick: the rule outranks it, and it outranks the defaults where none matches.
+  const saved = {
+    options: { model: 'gpt-6-luna', effort: 'max' },
+    optionsMode: 'replace-model-selection'
+  }
+  expect(
+    await createdOptions('bot-saved', { ...saved, launchRouting: botLaunchRouting(true) })
+  ).toEqual({ model: 'gpt-6.2-sol', effort: 'medium' })
+  settings.agentLaunchRules = []
+  expect(
+    await createdOptions('no-rule', { ...saved, launchRouting: botLaunchRouting(false) })
+  ).toEqual({ model: 'gpt-6-luna', effort: 'max' })
+  settings.agentLaunchRules = DEFAULT_AGENT_LAUNCH_RULES
   expect(
     (await readAgentLaunchRoutes(10)).map(({ sessionId, ruleId, source }) => [
       sessionId,
@@ -92,7 +106,9 @@ it('routes fresh chats by the rules, keeps overrides, and leaves existing conver
   ).toEqual([
     ['side', 'codex-default', 'rule'],
     ['home', 'codex-bot-home', 'rule'],
-    ['picked', 'codex-default', 'override']
+    ['picked', 'codex-default', 'override'],
+    ['resumed', 'codex-default', 'kept'],
+    ['bot-saved', 'codex-bot-home', 'rule']
   ])
 })
 

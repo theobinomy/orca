@@ -1,3 +1,4 @@
+import { recordAgentTerminalSpawn } from '../../../agent-launch/agent-launch-route-ledger'
 import { AGENT_LAUNCH_PANE_REFUSED_CODE } from '../../../../shared/agent-launch/contracts/agent-launch-pane-verdict'
 import { requireAcceptedSpawn } from '../spawn/spawn-outcome'
 import { runPtySpawn, normalizePtySpawnSessionId } from '../spawn/spawn-operation'
@@ -116,6 +117,9 @@ export async function runPtyIpcSpawn(deps: PtySpawnIpcDeps, request: PtySpawnIpc
         }
       : {})
   })
+  if (outcome.kind === 'committed') {
+    recordAgentTerminalSpawn(deps.getSettings?.()?.agentLaunchRules, ctx.args, outcome.result)
+  }
   return args.agentLaunch === undefined
     ? outcome.result
     : typeof args.agentLaunch === 'object' &&

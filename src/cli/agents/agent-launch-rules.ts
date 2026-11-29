@@ -14,15 +14,25 @@ type LoggedLaunch = {
   at: string
   agent: string
   surface: string
-  ruleId: string
+  ruleId?: string
   source: string
-  model: string
+  model?: string
   effort?: string
   sessionId?: string
 }
 
 const modelLine = (model?: string, effort?: string): string =>
   [model ?? 'default model', effort].filter(Boolean).join(' ')
+
+function describeSource({ source, ruleId }: LoggedLaunch): string {
+  return source === 'rule'
+    ? `rule ${ruleId}`
+    : source === 'override'
+      ? `override of ${ruleId}`
+      : source === 'kept'
+        ? 'existing conversation, model kept'
+        : `not routed: the command named no model for ${ruleId}`
+}
 
 function formatRules({ rules }: RulesResult): string {
   return rules.length
@@ -75,7 +85,7 @@ export const AGENT_LAUNCH_RULE_HANDLERS: Record<string, CommandHandler> = {
         ? launches
             .map(
               (entry) =>
-                `${entry.at} ${entry.agent} ${entry.surface} -> ${modelLine(entry.model, entry.effort)} (${entry.source === 'rule' ? 'rule' : 'override of'} ${entry.ruleId})${entry.sessionId ? ` ${entry.sessionId}` : ''}`
+                `${entry.at} ${entry.agent} ${entry.surface} -> ${modelLine(entry.model, entry.effort)} (${describeSource(entry)})${entry.sessionId ? ` ${entry.sessionId}` : ''}`
             )
             .join('\n')
         : 'No routed launches recorded.'
@@ -140,8 +150,8 @@ export const AGENT_LAUNCH_RULE_HANDLERS: Record<string, CommandHandler> = {
     const launch = result.bots.find((entry) => entry.id === bot.id)?.launch
     printResult({ ...response, result: { bot: bot.name, launch: launch ?? null } }, json, () =>
       launch
-        ? `${bot.name} uses ${modelLine(launch.model, launch.options?.effort)} in new conversations.`
-        : `${bot.name} has no pick of its own; launch rules apply.`
+        ? `${bot.name} has saved ${modelLine(launch.model, launch.options?.effort)}; a matching launch rule outranks it.`
+        : `${bot.name} has no saved pick.`
     )
   }
 }

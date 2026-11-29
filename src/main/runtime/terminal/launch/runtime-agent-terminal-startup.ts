@@ -1,4 +1,3 @@
-import { recordTerminalAgentLaunchRoute } from '../../../agent-launch/agent-launch-route-ledger'
 import type { RuntimeAccountController } from '../../agent-session/environment/runtime-account-controller'
 import { applyRemoteViewerLaunchEnv } from './remote-viewer-launch-env'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
@@ -196,12 +195,6 @@ async function buildRuntimeAgentTerminalStartupOptions(
     hostIdentity: host.hostIdentity,
     signal: opts.signal
   }
-  recordTerminalAgentLaunchRoute(
-    settings.agentLaunchRules,
-    agent,
-    scope.inputs.sessionOptions,
-    workspace.path
-  )
   // TEMPORARY (createAgentSession parity, removed with force-line): a draft skips the carry rule.
   const { plan: startupPlan, promptCarried } =
     opts.startupPromptDelivery === 'draft' || forceLine

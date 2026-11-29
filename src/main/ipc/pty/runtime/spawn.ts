@@ -1,3 +1,4 @@
+import { recordAgentTerminalSpawn } from '../../../agent-launch/agent-launch-route-ledger'
 import { runPtySpawn, normalizePtySpawnSessionId } from '../spawn/spawn-operation'
 import { requireAcceptedSpawn } from '../spawn/spawn-outcome'
 import type { PtyRuntimeControllerDeps } from './controller-deps'
@@ -58,6 +59,9 @@ export async function spawnPtyFromRuntimeController(
     adoption: () => ({ completed: args.adoptedStablePane })
   })
   const result = requireAcceptedSpawn(outcome)
+  if (outcome.kind === 'committed') {
+    recordAgentTerminalSpawn(deps.getSettings?.()?.agentLaunchRules, ctx.args, result)
+  }
   let stablePaneOwner = result.stablePaneOwner
   if (outcome.owner && args.worktreeId) {
     const handle = stablePaneOwner?.handle ?? outcome.owner.handle ?? args.preAllocatedHandle
