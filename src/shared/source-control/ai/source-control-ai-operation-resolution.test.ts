@@ -4,9 +4,9 @@ import { getDefaultSourceControlAiSettings } from './settings/source-control-ai-
 import type { CommitMessageAiModelCapability } from './generation/commit-message-ai-types'
 import type { SourceControlAiSettings } from './settings/source-control-ai-settings-types'
 
-// A ChatGPT-account Codex listing: no gpt-5.5 or gpt-5.4-mini, which the built-in rows still carry.
+// A ChatGPT-account Codex listing: neither gpt-5.5 nor Orca's default gpt-6.1-terra.
 const ACCOUNT_LISTING: CommitMessageAiModelCapability[] = [
-  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
+  { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
   { id: 'gpt-6-luna', label: 'GPT-6 Luna', isDefault: true }
 ]
 
@@ -44,10 +44,10 @@ describe('resolveSourceControlAiForOperation with an account model listing', () 
     // An unrunnable per-action pick falls through to a runnable global pick.
     expect(
       resolveCodexModel({
-        selectedModelByAgent: { codex: 'gpt-6.1-terra' },
+        selectedModelByAgent: { codex: 'gpt-6.2-sol' },
         modelOverridesByOperation: { branchName: { selectedModelByAgent: { codex: 'gpt-5.5' } } }
       })
-    ).toBe('gpt-6.1-terra')
+    ).toBe('gpt-6.2-sol')
     // A listing without a default and without Orca's default runs its first model.
     expect(
       resolveCodexModel({
@@ -55,7 +55,7 @@ describe('resolveSourceControlAiForOperation with an account model listing', () 
           local: { codex: ACCOUNT_LISTING.map(({ isDefault: _isDefault, ...model }) => model) }
         }
       })
-    ).toBe('gpt-6.1-terra')
+    ).toBe('gpt-6.2-sol')
   })
 
   it('lets an old listing block nothing, so a model added since still runs', () => {

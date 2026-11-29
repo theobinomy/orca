@@ -110,50 +110,31 @@ export function buildPrimaryCommitMessageAgentSpecs({
       // Match the official picker’s descending version order.
       models: [
         {
-          id: 'gpt-5.6-terra',
-          label: 'GPT-5.6 Terra',
+          id: 'gpt-6.2-sol',
+          label: 'GPT-6.2-Sol',
           thinkingLevels: OPENAI_THINKING_LEVELS,
           defaultThinkingLevel: 'low'
         },
         {
-          id: 'gpt-5.5',
-          label: 'GPT-5.5',
+          id: 'gpt-6.2-astra',
+          label: 'GPT-6.2-Astra',
           thinkingLevels: OPENAI_THINKING_LEVELS,
           defaultThinkingLevel: 'low'
         },
         {
-          id: 'gpt-5.4',
-          label: 'GPT-5.4',
+          id: 'gpt-6.1-terra',
+          label: 'GPT-6.1 Terra',
           thinkingLevels: OPENAI_THINKING_LEVELS,
           defaultThinkingLevel: 'low'
         },
         {
-          id: 'gpt-5.4-mini',
-          label: 'GPT-5.4 Mini',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.3-codex',
-          label: 'GPT-5.3 Codex',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          // Spark accepts reasoning effort (default medium); unsupported-model refusals concern account tier, not effort.
-          id: 'gpt-5.3-codex-spark',
-          label: 'GPT-5.3 Codex Spark',
-          thinkingLevels: OPENAI_THINKING_LEVELS,
-          defaultThinkingLevel: 'low'
-        },
-        {
-          id: 'gpt-5.2',
-          label: 'GPT-5.2',
+          id: 'gpt-6-luna',
+          label: 'GPT-6-Luna',
           thinkingLevels: OPENAI_THINKING_LEVELS,
           defaultThinkingLevel: 'low'
         }
       ],
-      defaultModelId: 'gpt-5.6-terra'
+      defaultModelId: 'gpt-6.1-terra'
     },
     opencode: {
       id: 'opencode',
