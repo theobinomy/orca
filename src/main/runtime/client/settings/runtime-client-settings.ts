@@ -76,6 +76,8 @@ export class RuntimeClientSettingsController {
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
       ...projectHostOwnedSettings(settings),
+      // A paired client launching a saved action applies these before sending its pick.
+      ...(settings.agentLaunchRules ? { agentLaunchRules: settings.agentLaunchRules } : {}),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       newWorkspaceSetupOnly: false,
       disabledTuiAgents: settings.disabledTuiAgents ?? [],

@@ -1,3 +1,8 @@
+import {
+  actionLaunchViews,
+  routedActionLaunch,
+  type ActionLaunchProjectionInput
+} from './source-control-action-picks-under-launch-rules'
 import { projectAgentLaunchInputViews } from '../../../agent-launch/choices/agent-launch-profile'
 import { reconcileAgentChoiceArgsDetailed } from '../../../agent-launch/choices/agent-choice-reconciliation'
 import type {
@@ -152,9 +157,6 @@ export function resolveSourceControlActionPreferredSurface(
   return recipe.agentId === agent && recipe.surface === 'chat' ? 'chat' : undefined
 }
 
-type ActionLaunchProjectionInput = ({ basePrompt: string } | { renderedPrompt: string }) & {
-  settings?: AgentLaunchProfileSettings | null
-}
 type ActionLaunchLiveChoice = {
   requestedSurface?: 'chat' | 'terminal'
   executionHostId?: ExecutionHostId
@@ -181,8 +183,6 @@ export function projectSelectedSourceControlActionLaunch(
   input: ActionLaunchProjectionInput,
   liveChoice?: ActionLaunchLiveChoice
 ) {
-  const views = selectedActionInputViews(recipe, agent, input.settings, 'settings' in input)
-  const { agentArgs, ...optionViews } = views
   return {
     commandInput: ('renderedPrompt' in input
       ? input.renderedPrompt
@@ -190,11 +190,12 @@ export function projectSelectedSourceControlActionLaunch(
           basePrompt: input.basePrompt
         })
     ).trim(),
-    ...optionViews,
-    ...('agentArgs' in views ? { agentArgs: agentArgs?.trim() } : {}),
-    ...(selectedActionExecutionArgs(recipe, agent) !== undefined
-      ? { actionAgentArgs: selectedActionExecutionArgs(recipe, agent)?.trim() }
-      : {}),
+    ...routedActionLaunch(recipe, agent, input, (selected) =>
+      actionLaunchViews(
+        selectedActionInputViews(selected, agent, input.settings, 'settings' in input),
+        selectedActionExecutionArgs(selected, agent)
+      )
+    ),
     requestedSurface:
       liveChoice?.requestedSurface ?? resolveSourceControlActionRequestedSurface(recipe, agent),
     preferredSurface: liveChoice?.requestedSurface

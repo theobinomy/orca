@@ -37,6 +37,8 @@ export type MobileSourceControlLaunchAgent =
       kind: 'agent'
       agent: TuiAgent
       recipe: SourceControlActionRecipe | null
+      /** The host's launch rules, which outrank the recipe's saved model. */
+      launchRules?: GlobalSettings['agentLaunchRules']
       /** No CLI was detected, so only an explicit chat can start it. */
       chatOnly: boolean
     }
@@ -44,7 +46,11 @@ export type MobileSourceControlLaunchAgent =
 
 type LaunchAgentSettings = Pick<
   GlobalSettings,
-  'sourceControlAi' | 'commitMessageAi' | 'defaultTuiAgent' | 'disabledTuiAgents'
+  | 'sourceControlAi'
+  | 'commitMessageAi'
+  | 'defaultTuiAgent'
+  | 'disabledTuiAgents'
+  | 'agentLaunchRules'
 > & { nativeChatDefaults?: NativeChatDefaultSettings | null }
 
 /** The host can run an agent's chat on a program it installs, and refuses an explicit chat it can't open. */
@@ -106,7 +112,13 @@ export function resolveMobileSourceControlLaunchAgent(
     chosenOpensAsChat: opensAsChat
   })
   return agent
-    ? { kind: 'agent', agent, recipe, chatOnly: !enabledDetected.includes(agent) }
+    ? {
+        kind: 'agent',
+        agent,
+        recipe,
+        chatOnly: !enabledDetected.includes(agent),
+        ...(settings?.agentLaunchRules ? { launchRules: settings.agentLaunchRules } : {})
+      }
     : {
         kind: 'unavailable',
         message: t(

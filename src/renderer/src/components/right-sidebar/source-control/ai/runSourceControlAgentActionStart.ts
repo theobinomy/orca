@@ -1,3 +1,4 @@
+import { resolveSourceControlActionRecipe } from '../../../../../../shared/source-control/ai/source-control-ai-operation-policy'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '@/store'
@@ -136,6 +137,8 @@ export async function runSourceControlAgentActionStart({
   let launchFailureNotified = false
   let launchAcceptedNotified = false
   const saveTarget = resolveSourceControlAgentSaveTarget(saveTargetValue, repoId)
+  // Read before any save: a model changed here is named for this launch even when also saved.
+  const savedRecipe = resolveSourceControlActionRecipe({ settings: settings ?? {}, repo, actionId })
   // Complete only the submitted selection; later parent changes cannot rewrite this launch.
   let launchRecipe = recipe
   let recipeToSave: SourceControlActionRecipe = recipe
@@ -165,7 +168,7 @@ export async function runSourceControlAgentActionStart({
   const projection = projectSelectedSourceControlActionLaunch(
     launchRecipe,
     selectedAgent,
-    { renderedPrompt: trimmedCommandInput, settings },
+    { renderedPrompt: trimmedCommandInput, settings, savedRecipe },
     placementWorkspaceId ? { ...launchChoice, requestedSurface: 'terminal' } : launchChoice
   )
   const {

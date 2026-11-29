@@ -4,23 +4,9 @@ import {
   type AgentLaunchRuleSettings,
   type AgentLaunchSurface
 } from '../../agent-launch/rules/agent-launch-rules'
-import { analyzeAgentChoiceArgs } from '../../agent-launch/choices/agent-choice-args'
-import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import { withoutModelFlags } from '../../agent-launch/rules/without-saved-model-flags'
 import type { Automation } from '../automation-definition'
 import { automationCanonicalLaunchSetup } from './automation-canonical-launch-setup'
-
-/** Saved arguments without any model or effort flag, whatever value each names. */
-function withoutModelFlags(agent: TuiAgent, args: string): string {
-  const spans = analyzeAgentChoiceArgs(agent, args)
-    .occurrences.filter(({ key }) => key === 'model' || key === 'effort')
-    .sort((left, right) => right.start - left.start)
-  return spans
-    .reduce(
-      (text, { start, end }) => `${text.slice(0, start).trimEnd()} ${text.slice(end).trimStart()}`,
-      args
-    )
-    .trim()
-}
 
 /** An automation's saved model and effort are not named for one launch, so a matching launch rule
  *  replaces them, wherever they are saved. The saved automation itself is left as it is. */

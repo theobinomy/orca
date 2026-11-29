@@ -11,6 +11,7 @@ import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/
 
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
+  | 'agentLaunchRules'
   | 'defaultTuiAgent'
   | 'newWorkspaceSetupOnly'
   | 'disabledTuiAgents'

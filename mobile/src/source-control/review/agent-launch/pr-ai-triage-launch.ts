@@ -73,7 +73,8 @@ export async function launchAgentWithPrompt(args: {
   }
   const { recipe } = resolved
   const projection = projectSourceControlActionLaunch(recipe ?? {}, resolved.agent, {
-    basePrompt: args.prompt
+    basePrompt: args.prompt,
+    launchRules: resolved.launchRules
   })
   const text = projection.commandInput
   if (!text) {
