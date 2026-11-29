@@ -1,3 +1,4 @@
+import { underLaunchRules } from '../../shared/automations/launch/automation-picks-under-launch-rules'
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import { observeAutomationChatRun } from './observation/runtime-chat-run-observer'
 import { readAutomationRunReceipt } from './launch/automation-run-receipt'
@@ -170,7 +171,7 @@ export function createRuntimeAutomationService(input: {
     ...botAutomationServiceOptions(runtime),
     chatDispatcher: async (request) => {
       const { terminalHandle, ...launched } = await launchAutomationChatAgent(runtime, {
-        ...request,
+        ...underLaunchRules(request, store, 'chat'),
         runs: store.listAutomationRuns(request.automation.id)
       })
       const launch = {
@@ -193,7 +194,7 @@ export function createRuntimeAutomationService(input: {
     terminalLauncher: {
       launch: async (request) => {
         const { terminalHandle, ...launched } = await launchAutomationTerminalAgent(runtime, {
-          ...request,
+          ...underLaunchRules(request, store, 'terminal'),
           runs: store.listAutomationRuns(request.automation.id)
         })
         const launch = {
