@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_RULES_METHODS } from './agent-launch/agent-launch-rules'
 import { EAGER_CORE_RPC_METHODS, EAGER_SERVICE_RPC_METHODS } from './eager-rpc-method-registry'
 import { BOT_RPC_METHODS } from './bot-rpc-methods'
 import { CONNECTOR_METHODS } from './connectors/connector'
@@ -102,7 +103,8 @@ const CORE_RPC_METHODS = [
   ...STRUCTURED_AGENT_SESSION_VISUAL_METHODS,
   ...STRUCTURED_AGENT_SESSION_AGENTS_METHODS,
   ...STRUCTURED_AGENT_SESSION_METHODS,
-  ...AGENT_LAUNCH_METHODS
+  ...AGENT_LAUNCH_METHODS,
+  ...AGENT_LAUNCH_RULES_METHODS
 ] as const
 
 const SERVICE_RPC_METHODS = [

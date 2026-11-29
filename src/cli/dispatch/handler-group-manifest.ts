@@ -237,6 +237,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../agents/agent-conversations.js')).AGENT_CONVERSATION_HANDLERS
   },
   {
+    name: 'agent-launch-rules',
+    keys: ['agent rules', 'agent rules set', 'agent rules log', 'chat model', 'bot model'],
+    load: async () => (await import('../agents/agent-launch-rules.js')).AGENT_LAUNCH_RULE_HANDLERS
+  },
+  {
     name: 'chat',
     keys: ['chat rename'],
     load: async () => (await import('../agents/chat.js')).CHAT_HANDLERS

@@ -1,3 +1,4 @@
+import { recordTerminalAgentLaunchRoute } from '../../../agent-launch/agent-launch-route-ledger'
 import { OrcaRuntimeWithRunCreateMobileSessionTerminal } from './mobile-terminal-renderer-create'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
 import type { WorktreeStartupLaunch } from '../../../../shared/worktree/creation/launch-types'
@@ -134,24 +135,31 @@ export abstract class OrcaRuntimeWithResolveMobileSessionTerminalCommand extends
       throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
     }
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, opts.agent)
+    const inputs = resolveWslHostAgentLaunchInputs(
+      resolveAgentStartupPlanInputs({
+        agent: opts.agent,
+        settings,
+        // Quote for the execution host, even when the mobile client runs another OS.
+        platform: launchRuntime.platform,
+        shell: agentLaunchQuotingShell(launchRuntime),
+        // SSH uses relay-shim orca, never the local Linux orca-ide rename.
+        isRemote: Boolean(workspace.connectionId)
+      })
+    )
     const startupPlan = buildAgentStartupPlan({
-      ...resolveWslHostAgentLaunchInputs(
-        resolveAgentStartupPlanInputs({
-          agent: opts.agent,
-          settings,
-          // Quote for the execution host, even when the mobile client runs another OS.
-          platform: launchRuntime.platform,
-          shell: agentLaunchQuotingShell(launchRuntime),
-          // SSH uses relay-shim orca, never the local Linux orca-ide rename.
-          isRemote: Boolean(workspace.connectionId)
-        })
-      ),
+      ...inputs,
       prompt: opts.agentPrompt ?? '',
       allowEmptyPromptLaunch: true
     })
     if (!startupPlan) {
       throw new Error(`Could not build launch command for ${opts.agent}.`)
     }
+    recordTerminalAgentLaunchRoute(
+      settings.agentLaunchRules,
+      opts.agent,
+      inputs.sessionOptions,
+      workspace.path
+    )
     if (opts.agentPrompt && startupPlan.followupPrompt) {
       throw new Error(`Agent ${opts.agent} does not support startup prompt quick commands.`)
     }

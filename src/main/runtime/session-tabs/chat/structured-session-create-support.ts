@@ -1,3 +1,4 @@
+import { routedChatSeedOptions } from '../../../../shared/agent-launch/rules/routed-chat-seed-options'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { resolveStructuredAgentSessionForkIntent } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-fork-intent'
 import {
@@ -80,7 +81,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
   structuredAgentSessionLaunchSeedOptions(
     agent: StructuredAgentId
   ): Record<string, string> | undefined {
-    return structuredLaunchSeedOptions(this.requireStore().getSettings(), agent)
+    return routedChatSeedOptions(this.requireStore().getSettings(), agent)
   }
 
   async resolveStructuredAgentSessionCreateIntent(

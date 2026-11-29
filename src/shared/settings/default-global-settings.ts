@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_LAUNCH_RULES } from '../agent-launch/rules/agent-launch-rules'
 import type { GlobalSettings } from './global-settings-types'
 import { DEFAULT_EXPERIMENTAL_SETTINGS } from './default-experimental-settings'
 import type { NotificationSettings } from '../notifications/notification-settings-types'
@@ -269,6 +270,7 @@ export function buildDefaultSettings(args: {
     // Arguments hold only the user's own text; the permission flag comes from the choice below.
     agentDefaultArgs: {},
     agentLaunchChoices: {},
+    agentLaunchRules: DEFAULT_AGENT_LAUNCH_RULES,
     agentDefaultEnv: {},
     agentYoloDefaultsMigrated: true,
     agentPermissionDefault: 'full-access',

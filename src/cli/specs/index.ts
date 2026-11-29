@@ -1,3 +1,4 @@
+import { AGENT_LAUNCH_RULE_COMMAND_SPECS } from './agent-launch-rules'
 import type { CommandSpec } from '../discovery/command-spec'
 import { ACCOUNT_COMMAND_SPECS } from './account'
 import { AUTH_COMMAND_SPECS } from './auth'
@@ -65,6 +66,7 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...AGENT_HOOK_COMMAND_SPECS,
   ...MCP_COMMAND_SPECS,
   ...AGENT_LAUNCH_COMMAND_SPECS,
+  ...AGENT_LAUNCH_RULE_COMMAND_SPECS,
   ...AGENT_CONVERSATION_COMMAND_SPECS,
   ...CHAT_COMMAND_SPECS,
   ...SLACK_COMMAND_SPECS,

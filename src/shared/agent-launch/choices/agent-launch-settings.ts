@@ -1,3 +1,4 @@
+import type { AgentLaunchRule } from '../rules/agent-launch-rules'
 import { resolveLocalWindowsAgentStartupShell } from '../../shell/launch/windows-terminal-shell'
 import { resolveStartupShell } from '../startup/tui-agent-startup-shell'
 import { agentPermissionHostPlatform } from '../permissions/agent-permission-env'
@@ -49,6 +50,7 @@ export type AgentLaunchSettingsSource = Partial<
     | 'disabledTuiAgents'
     | 'agentCmdOverrides'
     | 'agentLaunchChoices'
+    | 'agentLaunchRules'
     | 'agentDefaultArgs'
     | 'agentDefaultEnv'
     | 'agentPermissionDefault'
@@ -69,6 +71,8 @@ export type AgentLaunchSettings = {
   autoPermissionMode?: true
   /** With Auto on: the combined mode of agents Auto doesn't cover. Absent from older hosts. */
   nonAutoPermissionMode?: 'manual' | 'yolo' | 'mixed'
+  /** The host's routing rules; they replace these defaults for the launches they match. */
+  launchRules?: AgentLaunchRule[]
   /** Stored permission and user Arguments exclude Orca flags; agentDefaultArgs retains them for older clients. Absent on hosts storing permissions as text. */
   agentChoices?: { defaults: AgentLaunchChoices; userArgs: Partial<Record<TuiAgent, string>> }
   agentPermission?: {
@@ -143,6 +147,7 @@ export function projectAgentLaunchSettings(
           nonAutoPermissionMode: resolveNonAutoAgentPermissionMode(composed)
         }
       : {}),
+    ...(settings.agentLaunchRules?.length ? { launchRules: settings.agentLaunchRules } : {}),
     ...(settings.agentLaunchChoices !== undefined
       ? {
           agentChoices: {

@@ -90,6 +90,9 @@ export function AgentModelDefaultsSettingsView({
   const { pending, write } = useAgentLaunchFieldWrite()
   const preview = agentModelDefaultsPreview(agent, settings, 'posix')
   const choices = settings.agentChoices?.defaults[agent]
+  const launchRules = (settings.launchRules ?? []).filter(
+    ({ match }) => match.agent === undefined || match.agent === agent
+  )
   const listedModel =
     catalog?.origin !== 'unknown'
       ? catalog?.models.find(({ id }) => id === choices?.model)
@@ -188,6 +191,23 @@ export function AgentModelDefaultsSettingsView({
                   .join(' · ')}
           </dd>
         </dl>
+        {launchRules.length ? (
+          <div data-agent-launch-rules className="space-y-1">
+            <p className="font-medium text-foreground">
+              {t('settings.agents.models.rules', 'Launch rules (used before these defaults)')}
+            </p>
+            <ol className="list-decimal pl-4">
+              {launchRules.map((rule) => (
+                <li key={rule.id} className="break-words">
+                  {rule.id} ·{' '}
+                  {rule.match.surface ?? t('settings.agents.models.anyLaunch', 'any launch')}
+                  {' → '}
+                  {[rule.model, rule.effort].filter(Boolean).join(' · ')}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
         {unsupportedEffort ? (
           <p>
             {t(

@@ -1340,7 +1340,9 @@
         "paceObserved": "Underlying observation {{observed}}",
         "unknownTime": "unknown",
         "paceReport": "Report clock {{generatedAt}}",
-        "paceUnavailable": "Unavailable · no verified subscription window is connected to this preview."
+        "paceUnavailable": "Unavailable · no verified subscription window is connected to this preview.",
+        "rules": "Launch rules (used before these defaults)",
+        "anyLaunch": "any launch"
       }
     },
     "followSymlinkedDirectoriesKeywords": {

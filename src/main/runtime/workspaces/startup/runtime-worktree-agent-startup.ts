@@ -1,3 +1,4 @@
+import { recordTerminalAgentLaunchRoute } from '../../../agent-launch/agent-launch-route-ledger'
 import { prepareWorktreeModelStartupInputs } from './runtime-worktree-model-startup'
 import { isWslShellName } from '../../../../shared/shell/launch/local-windows-terminal-runtime'
 import type { SessionOptionValue } from '../../../../shared/native-chat/input/native-chat-session-options'
@@ -128,6 +129,12 @@ export async function buildWorktreeStartupForDraft(
     isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
   })
   const launchArgs = prepared.inputs
+  recordTerminalAgentLaunchRoute(
+    settings.agentLaunchRules,
+    agent,
+    launchArgs.sessionOptions,
+    repo.path
+  )
   const telemetry = agentStartedTelemetry(agent, environment.launchSource)
   const draftPlan = prepared.launchConfig
     ? null
@@ -211,6 +218,12 @@ export async function buildWorktreeStartupForAgent(
     isWsl: !(launchRuntime instanceof Error) && isWslShellName(launchRuntime.pty.shellOverride)
   })
   const planInputs = prepared.inputs
+  recordTerminalAgentLaunchRoute(
+    settings.agentLaunchRules,
+    agent,
+    planInputs.sessionOptions,
+    repo.path
+  )
   const prompt = environment.prompt ?? ''
   let startupPlan: ReturnType<typeof buildAgentStartupPlan>
   if (environment.onPromptCarry) {

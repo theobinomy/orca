@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_LAUNCH_RULES } from '../../../../../../shared/agent-launch/rules/agent-launch-rules'
 import { SubscriptionPacePreview } from './SubscriptionPacePreview'
 import { useState } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
@@ -73,6 +74,7 @@ function IsolatedDefaults({
   const [agent, setAgent] = useState<TuiAgent>('codex')
   const [source, setSource] = useState<AgentLaunchSettingsSource>({
     agentPermissionDefault: 'own',
+    agentLaunchRules: DEFAULT_AGENT_LAUNCH_RULES,
     agentLaunchChoices: saved
       ? {
           codex: {

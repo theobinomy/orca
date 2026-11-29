@@ -1,0 +1,14 @@
+[
+  {
+    "id": "codex-bot-home",
+    "match": { "agent": "codex", "surface": "bot-home" },
+    "model": "gpt-6.2-sol",
+    "effort": "medium"
+  },
+  {
+    "id": "codex-default",
+    "match": { "agent": "codex" },
+    "model": "gpt-6.1-terra",
+    "effort": "high"
+  }
+]

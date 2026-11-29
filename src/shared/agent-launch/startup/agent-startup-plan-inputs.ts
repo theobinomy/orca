@@ -1,3 +1,4 @@
+import { matchAgentLaunchRule } from '../rules/agent-launch-rules'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
 import type { TuiAgent } from '../catalog/tui-agent'
@@ -16,6 +17,7 @@ export type AgentStartupSettings = Partial<
     | 'agentCmdOverrides'
     | 'agentDefaultArgs'
     | 'agentLaunchChoices'
+    | 'agentLaunchRules'
     | 'agentDefaultEnv'
     | 'agentPermissionDefault'
     | 'agentPermissionOverrides'
@@ -37,6 +39,27 @@ export type AgentStartupPlanInputs = {
   suppressStartupUpdatePrompt?: boolean
 }
 
+/** A matching rule replaces the host's model/effort defaults; the launch's own picks still win. */
+function withLaunchRuleDefaults(agent: TuiAgent, settings: AgentStartupSettings) {
+  const rule = matchAgentLaunchRule(settings.agentLaunchRules, agent, 'terminal')
+  if (!rule) {
+    return settings
+  }
+  const saved = settings.agentLaunchChoices?.[agent]
+  const { effort: _effort, ...options } = saved?.options ?? {}
+  return {
+    ...settings,
+    agentLaunchChoices: {
+      ...settings.agentLaunchChoices,
+      [agent]: {
+        ...saved,
+        model: rule.model,
+        options: { ...options, ...(rule.effort ? { effort: rule.effort } : {}) }
+      }
+    }
+  }
+}
+
 /** Share settings-to-launch mapping so hosts cannot omit precedence flags and let configured args override explicit model picks. Keep host, actual PTY shell and launch overrides as parameters. */
 export function resolveAgentStartupPlanInputs(args: {
   agent: TuiAgent
@@ -55,7 +78,10 @@ export function resolveAgentStartupPlanInputs(args: {
   suppressStartupUpdatePrompt?: boolean
 }): AgentStartupPlanInputs {
   const { agent, platform, isRemote, sessionOptions } = args
-  const settings = agentLaunchPermissionSettings(agent, args.settings, sessionOptions)
+  const settings = withLaunchRuleDefaults(
+    agent,
+    agentLaunchPermissionSettings(agent, args.settings, sessionOptions)
+  )
   const shell =
     args.shell ??
     resolveLocalWindowsAgentStartupShell({

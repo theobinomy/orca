@@ -120,6 +120,11 @@ import {
 } from './agent-activity/agent-activity-params'
 import { AgentListParams, AgentReadParams, AgentShowParams } from './agent-conversation-params'
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
+import {
+  AgentLaunchChatPickParams,
+  AgentLaunchRulesLogParams,
+  AgentLaunchRulesSetParams
+} from './agent-launch/agent-launch-rules-params'
 import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
 import {
   AiVaultDeleteSessionParams,
@@ -1202,6 +1207,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentCliUpdate.run': AgentCliUpdateRunParams,
   'agentCliUpdate.subscribe': null,
   'agentHooks.prepareCodexForWslPane': PrepareCodexForWslPaneParams,
+  'agentLaunchRules.get': null,
+  'agentLaunchRules.log': AgentLaunchRulesLogParams,
+  'agentLaunchRules.set': AgentLaunchRulesSetParams,
+  'agentLaunchRules.setChatModel': AgentLaunchChatPickParams,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
   'agentSession.agents': AgentsParams,

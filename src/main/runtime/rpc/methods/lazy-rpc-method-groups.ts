@@ -183,6 +183,10 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: ['agent.launch', 'agent.launchReplay'] }
   ),
   prefixRpcMethodGroup(
+    ['agentLaunchRules.'],
+    async () => (await import('./agent-launch/agent-launch-rules')).AGENT_LAUNCH_RULES_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['agent.'],
     async () =>
       (await import('./agent-conversations/agent-conversation-methods')).AGENT_CONVERSATION_METHODS

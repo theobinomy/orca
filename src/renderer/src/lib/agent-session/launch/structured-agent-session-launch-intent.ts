@@ -1,3 +1,4 @@
+import { routedChatSeedOptions } from '../../../../../shared/agent-launch/rules/routed-chat-seed-options'
 import { structuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type {
@@ -64,10 +65,12 @@ function launchSeedOptions(
 ): { seedOptions?: Readonly<Record<string, string>> } {
   const seedOptions =
     owner.target.kind === 'local'
-      ? structuredLaunchSeedOptions(
-          resumeFrom ? { ...state.settings, agentLaunchChoices: undefined } : state.settings,
-          agent
-        )
+      ? resumeFrom
+        ? structuredLaunchSeedOptions(
+            state.settings && { ...state.settings, agentLaunchChoices: undefined },
+            agent
+          )
+        : routedChatSeedOptions(state.settings, agent)
       : resumeFrom
         ? undefined
         : hostSeedOptions
