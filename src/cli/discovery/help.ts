@@ -210,6 +210,10 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   if (command === 'chat rename' && flag === 'session') {
     return '--session <id>        Chat session id (defaults to the chat this runs in)'
   }
+  const ruleFlag = LAUNCH_RULE_FLAG_HELP[`${command} ${flag}`]
+  if (ruleFlag) {
+    return ruleFlag
+  }
   if (command === 'chat rename' && flag === 'name') {
     return '--name <text>         New name for the chat'
   }
@@ -220,6 +224,19 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
     return '--key <key>            Single key, e.g. Return, Escape, Tab, Left, or PageUp'
   }
   return formatFlagHelp(flag)
+}
+
+const LAUNCH_RULE_FLAG_HELP: Record<string, string | undefined> = {
+  'agent rules set file': '--file <path>          JSON rules file',
+  'agent rules set reset': '--reset                Restore the predefined rules',
+  'agent rules log limit': '--limit <count>        Launches to show (default 20)',
+  'chat model session': '--session <id>        Chat session id (defaults to the chat this runs in)',
+  'chat model model': '--model <id>          Provider model id',
+  'chat model effort': '--effort <level>      Reasoning effort',
+  'bot model bot': '--bot <name>          Bot name or id',
+  'bot model model': '--model <id>          Provider model id',
+  'bot model effort': '--effort <level>      Reasoning effort',
+  'bot model clear': "--clear                Drop the bot's own pick"
 }
 
 export function formatFlagHelp(flag: string): string {
