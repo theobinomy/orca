@@ -15,15 +15,47 @@ const catalog: AgentSessionModelCatalogResult = {
   fetchedAt: 1795900000000,
   models: [
     {
-      id: 'gpt-5.6-sol',
-      label: 'GPT-5.6 Sol',
+      id: 'gpt-6.2-sol',
+      label: 'GPT-6.2-Sol',
       isDefault: false,
       efforts: [
         { value: 'low', label: 'Low' },
         { value: 'high', label: 'High' }
       ]
     },
-    { id: 'gpt-5.5', label: 'GPT-5.5', efforts: [], isDefault: false }
+    {
+      id: 'gpt-6.2-astra',
+      label: 'GPT-6.2-Astra',
+      isDefault: false,
+      efforts: [
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' }
+      ]
+    },
+    {
+      id: 'gpt-6.1-terra',
+      label: 'GPT-6.1 Terra',
+      isDefault: false,
+      efforts: [
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' }
+      ]
+    },
+    {
+      id: 'gpt-6-luna',
+      label: 'GPT-6-Luna',
+      isDefault: false,
+      efforts: [{ value: 'low', label: 'Low' }]
+    },
+    {
+      id: 'gpt-6.1-sol',
+      label: 'GPT-6.1-Sol',
+      isDefault: false,
+      efforts: [
+        { value: 'low', label: 'Low' },
+        { value: 'high', label: 'High' }
+      ]
+    }
   ]
 }
 
@@ -44,7 +76,7 @@ function IsolatedDefaults({
     agentLaunchChoices: saved
       ? {
           codex: {
-            model: unsupportedEffort ? 'gpt-5.5' : 'gpt-5.6-sol',
+            model: unsupportedEffort ? 'gpt-6-luna' : 'gpt-6.2-sol',
             options: { effort: 'high' }
           }
         }
@@ -124,7 +156,7 @@ async function chooseModel(frame: HTMLElement) {
   model.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
   await paint()
   const option = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')).find(
-    (row) => row.textContent?.trim() === 'GPT-5.6 Sol'
+    (row) => row.textContent?.trim() === 'GPT-6.2-Sol'
   )
   if (!option) {
     throw new Error('Missing fixture model')
@@ -132,7 +164,7 @@ async function chooseModel(frame: HTMLElement) {
   option.click()
   await paint()
   await paint()
-  if (!frame.textContent?.includes('gpt-5.6-sol')) {
+  if (!frame.textContent?.includes('gpt-6.2-sol')) {
     throw new Error('Future model preview did not update')
   }
 }
@@ -187,7 +219,7 @@ export const saveEffort = defineFixture({
     option.click()
     await paint()
     await paint()
-    if (!frame.textContent?.includes('gpt-5.6-sol · high')) {
+    if (!frame.textContent?.includes('gpt-6.2-sol · high')) {
       throw new Error('Future effort preview did not update')
     }
   }
@@ -209,7 +241,7 @@ export const reset = defineFixture({
     reset.click()
     await paint()
     await paint()
-    if (frame.textContent?.includes('gpt-5.6-sol')) {
+    if (frame.textContent?.includes('gpt-6.2-sol')) {
       throw new Error('Reset left a stale future model preview')
     }
   }

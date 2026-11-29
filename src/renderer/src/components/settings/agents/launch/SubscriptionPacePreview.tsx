@@ -1,5 +1,4 @@
-import { useTranslate } from '@/i18n/use-translate'
-import { getIntlLocale } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
   subscriptionPacePreview,
   type SubscriptionPaceObservation
@@ -13,6 +12,7 @@ export function SubscriptionPacePreview({
   binding?: Parameters<typeof subscriptionPacePreview>[1]
 }): React.JSX.Element {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const preview = observation && binding ? subscriptionPacePreview(observation, binding) : undefined
   const window = preview?.window
   return (
@@ -45,7 +45,7 @@ export function SubscriptionPacePreview({
                   'settings.agents.models.paceReserve',
                   'Reserve {{reserve}} percentage points · advisory pace distance',
                   {
-                    reserve: new Intl.NumberFormat(getIntlLocale(), {
+                    reserve: new Intl.NumberFormat(locale, {
                       signDisplay: 'always'
                     }).format(window?.pace?.reservePercentPoints ?? 0)
                   }

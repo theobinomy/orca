@@ -56,7 +56,10 @@ export const ownAgent = defineFixture({
     <Form
       target={{
         ...base,
-        agentSetup: { agent: 'codex', launch: { model: 'gpt-5.5', options: { effort: 'high' } } }
+        agentSetup: {
+          agent: 'codex',
+          launch: { model: 'gpt-6.2-sol', options: { effort: 'high' } }
+        }
       }}
     />
   )

@@ -48,11 +48,11 @@ function launched(
 it('keeps an effort launched without a model through the first model report, where that model offers it', () => {
   const offered = launched('codex', 'without-model-offered', { effort: 'ultra' })
   expect(offered.effort()).toEqual(['ultra', 'applied'])
-  offered.report('gpt-5.6-sol')
+  offered.report('gpt-6.2-sol')
   expect(offered.effort()).toEqual(['ultra', 'applied'])
 
   const missing = launched('codex', 'without-model-missing', { effort: 'ultra' })
-  missing.report('gpt-5.5')
+  missing.report('gpt-6-luna')
   expect(missing.effort()).toEqual([undefined, 'unknown'])
 
   // Cursor composes effort into the model id, so a launch naming no model never ran it.

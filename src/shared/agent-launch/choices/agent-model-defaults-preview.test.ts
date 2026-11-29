@@ -10,7 +10,7 @@ it('saves and resets future model defaults without replacing other launch fields
   const before: AgentLaunchSettingsSource = {
     agentPermissionDefault: 'own',
     agentLaunchChoices: {
-      codex: { model: 'gpt-5.5', options: { effort: 'low', serviceTier: 'default' } }
+      codex: { model: 'gpt-6-luna', options: { effort: 'low', serviceTier: 'default' } }
     },
     agentDefaultArgs: { codex: '--add-dir workspace' }
   }
@@ -26,17 +26,17 @@ it('saves and resets future model defaults without replacing other launch fields
       {
         type: 'launch-choices',
         agent: 'codex',
-        patch: { model: 'gpt-5.6-sol', options: { effort: 'high' } }
+        patch: { model: 'gpt-6.2-sol', options: { effort: 'high' } }
       },
       'linux'
     )
   }
   expect(
     agentModelDefaultsPreview('codex', projectAgentLaunchSettings(saved, 'linux'), 'posix').applied
-  ).toEqual({ model: 'gpt-5.6-sol', effort: 'high' })
-  expect(accepted.applied).toEqual({ model: 'gpt-5.5', effort: 'low', serviceTier: 'default' })
+  ).toEqual({ model: 'gpt-6.2-sol', effort: 'high' })
+  expect(accepted.applied).toEqual({ model: 'gpt-6-luna', effort: 'low', serviceTier: 'default' })
   expect(before.agentLaunchChoices?.codex).toEqual({
-    model: 'gpt-5.5',
+    model: 'gpt-6-luna',
     options: { effort: 'low', serviceTier: 'default' }
   })
   const reset = {
@@ -64,7 +64,7 @@ it('does not claim a custom command resolves to the saved model', () => {
     projectAgentLaunchSettings(
       {
         agentPermissionDefault: 'own',
-        agentLaunchChoices: { codex: { model: 'gpt-5.5', options: { effort: 'low' } } },
+        agentLaunchChoices: { codex: { model: 'gpt-6-luna', options: { effort: 'low' } } },
         agentCmdOverrides: { codex: 'company-codex --model private' }
       },
       'linux'

@@ -95,6 +95,16 @@ const NONE: AgentModelClasses = { legacy: new Set(), hidden: new Set() }
 // Why weak and per list: native chat reclassifies on every streamed render; catalogs are replaced, never mutated.
 const classified = new WeakMap<readonly ListedModel[], Map<string, AgentModelClasses>>()
 
+/** Rows for a picker with no More models fold; a superseded row stays only while it is saved. */
+export function latestAgentModels<T extends ListedModel>(
+  agent: string,
+  models: readonly T[],
+  saved?: string
+): T[] {
+  const { legacy, hidden } = classifyAgentModels(agent, models)
+  return models.filter(({ id }) => id === saved || (!legacy.has(id) && !hidden.has(id)))
+}
+
 /** The default and unrecognized ids are never folded or hidden. */
 export function classifyAgentModels(
   agent: string,

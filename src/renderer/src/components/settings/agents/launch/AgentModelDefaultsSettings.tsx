@@ -143,6 +143,7 @@ export function AgentModelDefaultsSettingsView({
           optionIds={['effort']}
           liveCatalog={catalog}
           usesSeedModels={usesSeedModels}
+          latestModelsOnly
           onSelect={(patch) =>
             write(JSON.stringify(patch), () => mutate({ type: 'launch-choices', agent, patch }))
           }

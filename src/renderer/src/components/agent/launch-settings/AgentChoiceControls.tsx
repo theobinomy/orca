@@ -24,7 +24,10 @@ import {
 import { AgentChoiceMenu } from './AgentChoiceMenu'
 import { sourceControlActionRouteHint } from './agent-choice-route-hint'
 import { useTranslate } from '@/i18n/use-translate'
-import { classifyAgentModels } from '../../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
+import {
+  classifyAgentModels,
+  latestAgentModels
+} from '../../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
 
 const AGENT_DEFAULT_VALUE = '__agent_default__'
 
@@ -40,6 +43,8 @@ export type AgentChoiceControlsProps = {
   liveCatalog?: AgentSessionModelCatalogResult
   /** Tells the reader this list is the release's, because the host gave none. */
   usesSeedModels?: boolean
+  /** Offers no superseded models, rather than folding them under More models. */
+  latestModelsOnly?: boolean
   onChange: (value: AgentDedicatedChoices | undefined) => void
 }
 
@@ -76,6 +81,7 @@ export function AgentChoiceFields({
   layout = 'stacked',
   liveCatalog,
   usesSeedModels,
+  latestModelsOnly,
   onSelect
 }: Omit<AgentChoiceControlsProps, 'onChange'> & {
   onSelect: (patch: AgentChoicePatch) => void
@@ -107,9 +113,9 @@ export function AgentChoiceFields({
   const inventory = live ? (menu?.rows ?? agentPickerModels(live)) : (catalog?.models ?? [])
   const classes = classifyAgentModels(agent, inventory)
   // A hidden row stays listed while it is the saved choice.
-  const listedModels = inventory.filter(
-    ({ id }) => !classes.hidden.has(id) || id === selected?.model
-  )
+  const listedModels = latestModelsOnly
+    ? latestAgentModels<{ id: string; label: string }>(agent, inventory, selected?.model)
+    : inventory.filter(({ id }) => !classes.hidden.has(id) || id === selected?.model)
   const unlistedModel =
     selected?.model && !(live ? listedModels.some(({ id }) => id === selected.model) : model)
       ? selected.model
@@ -160,7 +166,7 @@ export function AgentChoiceFields({
             ...listedModels.map(({ id, label }) => ({
               value: id,
               label,
-              legacy: classes.legacy.has(id)
+              legacy: !latestModelsOnly && classes.legacy.has(id)
             })),
             ...(unlistedModel ? [{ value: unlistedModel, label: unlistedModel }] : [])
           ]}
