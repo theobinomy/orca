@@ -1,0 +1,35 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "sub-bots-tabs",
+  "name": "Sub-bots Tabs",
+  "version": "0.1.0",
+  "description": "Shows a parent bot and its sub-bots as tabs, each with its chats and work.",
+  "engines": {
+    "orca": ">=1.4.261"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "bot-tabs",
+        "title": "Bots",
+        "icon": "bot",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "bots:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}
