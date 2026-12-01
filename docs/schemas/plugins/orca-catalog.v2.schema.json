@@ -349,13 +349,14 @@
               "notifications:show"
             ]
           ],
-          "maxItems": 15,
+          "maxItems": 16,
           "type": "array",
           "items": {
             "type": "string",
             "enum": [
               "workspace:read",
               "workspace:write",
+              "bots:read",
               "agent:read",
               "agent:launch",
               "terminal:send",
@@ -574,7 +575,8 @@
             "customEditors",
             "newFiles",
             "settings",
-            "statusBarItems"
+            "statusBarItems",
+            "mcpServers"
           ],
           "description": "Contribution point.",
           "x-orca-since": "1.4.245",

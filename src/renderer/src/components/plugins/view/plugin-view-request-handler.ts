@@ -38,6 +38,7 @@ import { captureChrome } from './plugin-view-chrome-capture'
 import { pickWorkspaceToShow } from './plugin-view-workspace-pick'
 import {
   openFolderWorkspace,
+  openBot,
   openWorkspaceFile,
   runBuiltInAction
 } from './plugin-view-host-actions'
@@ -234,6 +235,8 @@ export async function handlePluginViewRequest(
         return await replayPluginPanel(request)
       case 'capture-chrome':
         return await captureChrome(request)
+      case 'open-bot':
+        return await openBot(request)
       case 'open-file':
         return openWorkspaceFile(request)
       case 'run-action':

@@ -5,6 +5,8 @@ import type {
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { dispatchAppCommand } from '@/lib/app-commands/app-command-dispatch'
 import { useAppStore } from '@/store'
+import { openBotHome, readHostBots, refreshBotHost } from '@/lib/bot-catalog'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import { getIndexedWorktreeMap } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import {
   selectFolderWorkspaces,
@@ -47,6 +49,17 @@ function resolveWorkspace(workspaceId: string): { id: string; root: string } | n
         .find((entry) => entry.identity?.key === identity)
     : getIndexedWorktreeMap(worktrees).get(workspaceId)
   return worktree ? { id: worktree.id, root: worktree.path } : null
+}
+
+export async function openBot(
+  request: Extract<PluginViewRequest, { kind: 'open-bot' }>
+): Promise<PluginViewReply> {
+  await refreshBotHost(LOCAL_EXECUTION_HOST_ID)
+  const bot = readHostBots(LOCAL_EXECUTION_HOST_ID).find((entry) => entry.id === request.botId)
+  if (!bot || !openBotHome(bot)) {
+    return fail(request.requestId, 'bot_not_found', 'This bot is not available.')
+  }
+  return { requestId: request.requestId, ok: true }
 }
 
 export function openWorkspaceFile(
